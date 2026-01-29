@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>वृत्ताङ्कः | Pi Memory Ritual</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+Devanagari:wght@600;700&display=swap');
+
+:root{
+  --gold:#c9a44c;
+  --ink:#1f2a36;
+  --maroon:#6e1f1f;
+  --stone:#faf7f1;
+}
+
+/* RESET */
+*{box-sizing:border-box;font-family:Georgia,serif}
+
+/* BASE */
+body{
+  margin:0;
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  color:var(--ink);
+}
+
+/* 🏔️ MOUNTAIN BACKGROUND */
+.bg-mountain{
+  position:fixed;
+  inset:0;
+  background:
+    linear-gradient(#b9d6e5,#efe4c6),
+    url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 400'>\
+<path d='M0 260 L150 160 L300 220 L450 120 L600 210 L750 150 L1000 260 L1000 400 L0 400 Z' fill='%232c3e50' opacity='0.35'/>\
+</svg>");
+  background-repeat:no-repeat;
+  background-position:bottom;
+  background-size:cover;
+  z-index:0;
+}
+
+/* 🕉️ MANDALA OVERLAY (HIDDEN BY DEFAULT) */
+.bg-mandala{
+  position:fixed;
+  inset:0;
+  background:
+    radial-gradient(circle at center, rgba(201,164,76,0.15), transparent 60%),
+    url("data:image/svg+xml;utf8,\
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 300'>\
+<circle cx='150' cy='150' r='130' fill='none' stroke='%23c9a44c' stroke-width='1'/>\
+<circle cx='150' cy='150' r='100' fill='none' stroke='%23c9a44c' stroke-width='1'/>\
+<circle cx='150' cy='150' r='70' fill='none' stroke='%23c9a44c' stroke-width='1'/>\
+<line x1='150' y1='10' x2='150' y2='290' stroke='%23c9a44c'/>\
+<line x1='10' y1='150' x2='290' y2='150' stroke='%23c9a44c'/>\
+</svg>");
+  background-repeat:no-repeat;
+  background-position:center;
+  background-size:420px;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 1.2s ease;
+  filter:drop-shadow(0 0 30px rgba(201,164,76,0.8));
+  z-index:1;
+}
+
+/* ACTIVE GLOW */
+.bg-mandala.active{
+  opacity:1;
+  animation:pulse 2.8s ease-in-out infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1);opacity:.7}
+  50%{transform:scale(1.05);opacity:1}
+  100%{transform:scale(1);opacity:.7}
+}
+
+/* GAME CARD */
+.game{
+  position:relative;
+  z-index:2;
+  width:90%;
+  max-width:760px;
+  background:var(--stone);
+  border-radius:26px;
+  padding:40px;
+  border:2px solid var(--gold);
+  box-shadow:0 30px 60px rgba(0,0,0,.35);
+}
+
+/* TEXT */
+.title{
+  font-family:'Noto Serif Devanagari',serif;
+  font-size:3.2em;
+  text-align:center;
+  letter-spacing:5px;
+  color:var(--maroon);
+}
+
+.subtitle{
+  text-align:center;
+  font-style:italic;
+  opacity:.85;
+  margin-bottom:25px;
+}
+
+.row{
+  display:flex;
+  justify-content:space-between;
+  margin-bottom:10px;
+}
+
+.progress{
+  height:10px;
+  background:#ddd;
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:20px;
+}
+.progress span{
+  display:block;
+  height:100%;
+  width:1%;
+  background:linear-gradient(90deg,var(--maroon),var(--gold));
+  transition:width .6s ease;
+}
+
+.timer,.digits{text-align:center;margin-bottom:18px}
+.digits{
+  font-size:1.4em;
+  letter-spacing:3px;
+  padding:18px;
+  border:1px dashed var(--ink);
+  border-radius:12px;
+  background:#fff;
+}
+
+input{
+  width:100%;
+  padding:14px;
+  font-size:1.1em;
+  border-radius:12px;
+  border:1px solid var(--ink);
+  display:none;
+}
+
+button{
+  margin-top:22px;
+  width:100%;
+  padding:14px;
+  border-radius:14px;
+  border:none;
+  background:linear-gradient(135deg,#243447,#6e1f1f);
+  color:#fff;
+  font-size:1.1em;
+  cursor:pointer;
+}
+
+.status{text-align:center;margin-top:15px;font-weight:bold}
+.success{color:#1e8449}
+.fail{color:#922b21}
+
+.fact{
+  margin-top:25px;
+  padding:18px;
+  border-left:5px solid var(--gold);
+  background:#fff8e1;
+  display:none;
+  font-style:italic;
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg-mountain"></div>
+<div class="bg-mandala" id="mandalaBg"></div>
+
+<div class="game">
+  <div class="title">वृत्ताङ्कः</div>
+  <div class="subtitle">A Himalayan–Deccan Memory Ritual of π</div>
+
+  <div class="row">
+    <div>Digits: <span id="round">1</span>/100</div>
+    <div>Title: <span id="rank">Initiate</span></div>
+  </div>
+
+  <div class="progress"><span id="progress"></span></div>
+
+  <div class="timer" id="timer">Prepare…</div>
+  <div class="digits" id="digits"></div>
+
+  <input id="input" placeholder="Write from memory…" />
+  <button id="btn">Begin</button>
+
+  <div class="status" id="status"></div>
+  <div class="fact" id="fact"></div>
+</div>
+
+<script>
+const pi="31415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
+
+const titles=[
+ [1,5,"Initiate"],
+ [6,15,"Śiṣya"],
+ [16,30,"Scholar"],
+ [31,50,"Sage"],
+ [51,75,"Ṛṣi"],
+ [76,100,"MahāṚṣi"]
+];
+
+const facts = [
+  // Karnataka
+  "Hampi was once described by foreign travelers as grander than Rome.",
+  "Yakshagana performances traditionally continue from dusk till dawn.",
+  "Mysore silk is woven with real gold zari threads.",
+  "The Hoysala temples are carved from a single block of soapstone.",
+  "Udupi cuisine follows strict sattvic principles.",
+  "The Iron Pillar of Sravanabelagola has resisted corrosion for centuries.",
+  "Karnataka produces the highest amount of coffee in India.",
+  "Channapatna toys are made using natural dyes and softwood.",
+  "The Vijayanagara Empire used advanced water management systems.",
+  "Carnatic music flourished under royal patronage in Karnataka.",
+  "Jog Falls is one of the highest plunge waterfalls in India.",
+  "Kannada has over 2,000 years of recorded literary history.",
+  "Bidriware metal craft originated in Bidar during the Deccan Sultanates.",
+  "The Hoysala emblem depicts a warrior slaying a tiger.",
+  "Basavanna’s Vachanas promoted social equality in the 12th century.",
+
+  // Ladakh
+  "Ladakh is known as the Land of High Passes due to its mountain terrain.",
+  "Many Ladakhi monasteries are aligned using sacred geometry.",
+  "Ladakh follows a solar-lunar Tibetan calendar.",
+  "Traditional Ladakhi homes are built to trap solar heat naturally.",
+  "Julley in Ladakh means hello, thank you, and goodbye.",
+  "Ladakh lies in a high-altitude cold desert region.",
+  "Monks in Ladakh practice masked dances called Cham.",
+  "The Hemis Festival celebrates the birth of Guru Padmasambhava.",
+  "Ladakhi culture blends Tibetan and Central Asian influences.",
+  "Prayer wheels are spun to send mantras into the universe.",
+  "Ladakh has one of the world’s highest motorable roads.",
+  "Yak butter tea is a staple in Ladakhi households.",
+  "Ladakh has minimal light pollution, making it ideal for stargazing.",
+  "Monasteries often serve as schools for young monks.",
+  "Ladakh’s festivals mark seasonal and spiritual cycles.",
+
+  // Shared / Cross-cultural
+  "Both Karnataka and Ladakh value oral traditions alongside written ones.",
+  "Temple and monastery architecture encode astronomical knowledge.",
+  "Both regions historically lay on important trade routes.",
+  "Sacred mathematics influenced religious architecture in both cultures.",
+  "Rituals in both regions often synchronize with celestial cycles."
+];
+
+
+let round=1,showing=false;
+const $=id=>document.getElementById(id);
+
+function titleFor(n){return titles.find(t=>n>=t[0]&&n<=t[1])[2]}
+
+function glow(on){
+  $("mandalaBg").classList.toggle("active",on);
+}
+
+function update(){
+  $("round").textContent=round;
+  $("rank").textContent=titleFor(round);
+  $("progress").style.width=`${round}%`;
+}
+
+function startRound(){
+  glow(false);
+  $("fact").style.display="none";
+  $("input").style.display="none";
+  $("input").value="";
+  $("digits").textContent=pi.slice(0,round);
+
+  let t=5;
+  $("timer").textContent=`Memorize · ${t}s`;
+  const i=setInterval(()=>{
+    t--;
+    $("timer").textContent=`Memorize · ${t}s`;
+    if(!t){
+      clearInterval(i);
+      $("digits").textContent="Write from memory";
+      $("input").style.display="block";
+      $("timer").textContent="Your turn";
+      $("btn").textContent="Submit";
+      showing=true;
+    }
+  },1000);
+}
+
+$("btn").onclick=()=>{
+  if(!showing){
+    startRound();
+    $("btn").textContent="Observing…";
+  }else{
+    if($("input").value===pi.slice(0,round)){
+      glow(true);
+      $("status").textContent="Correct ✨";
+      $("status").className="status success";
+      $("fact").textContent=facts[Math.floor(Math.random()*facts.length)];
+      $("fact").style.display="block";
+      round++;
+      update();
+      $("btn").textContent="Continue";
+      showing=false;
+    }else{
+      glow(false);
+      $("status").textContent="Memory broken — begin again";
+      $("status").className="status fail";
+      round=1;
+      update();
+      $("btn").textContent="Begin";
+      showing=false;
+    }
+  }
+};
+
+update();
+</script>
+
+</body>
+</html>
